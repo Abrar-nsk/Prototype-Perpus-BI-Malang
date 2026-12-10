@@ -1,0 +1,97 @@
+PSEUDOCODE VALIDASI LOGIN ANGGOTA
+Perpustakaan Bank Indonesia (BI) Malang
+Kontrol logika mengacu pada Langer (2008): Sequence, Selection, Iteration
+Diimplementasikan pada: proses_login.php (+ cari_pengguna() di lib/fungsi.php)
+
+---------------------------------------------------------------
+BAGIAN A. ALUR HALAMAN
+---------------------------------------------------------------
+
+                 BERANDA
+                    |
+          +---------+---------+
+          v                   v
+        LOGIN              KATALOG
+          |
+   Belum punya akun?
+          |
+          v
+     PENDAFTARAN
+          |
+          v
+ Pendaftaran berhasil
+          |
+          v
+        LOGIN
+          |
+          v
+    Login berhasil
+          |
+          v
+       BERANDA (status: sudah login)
+
+---------------------------------------------------------------
+BAGIAN B. PSEUDOCODE LOGIN (proses_login.php)
+---------------------------------------------------------------
+
+START ProsesLogin
+
+  // SEQUENCE: pembacaan input
+  READ email
+  READ password
+
+  // SELECTION 1: pemeriksaan kelengkapan input
+  IF email = "" OR password = "" THEN
+      DISPLAY "Email dan password wajib diisi"
+      REDIRECT ke halaman LOGIN
+      STOP
+  ENDIF
+
+  // SELECTION 2: pemeriksaan format email
+  IF format email TIDAK valid THEN
+      DISPLAY "Format alamat email tidak valid"
+      REDIRECT ke halaman LOGIN
+      STOP
+  ENDIF
+
+  // Pencarian akun pengguna pada basis data MySQL
+  SET akun = CARI_PENGGUNA_BY_EMAIL(email)
+
+  // SELECTION 3: keputusan login dan verifikasi password hash
+  IF akun DITEMUKAN AND VERIFIKASI_PASSWORD(password, akun.password) THEN
+      SAVE data akun ke SESSION
+      IF akun.role = "admin" THEN
+          DISPLAY "Login berhasil sebagai Administrator"
+      ELSE
+          DISPLAY "Login berhasil sebagai Anggota"
+      ENDIF
+      REDIRECT ke halaman BERANDA
+  ELSE
+      DISPLAY "Email atau password yang Anda masukkan salah"
+      REDIRECT ke halaman LOGIN
+  ENDIF
+
+END ProsesLogin
+
+---------------------------------------------------------------
+BAGIAN C. PSEUDOCODE PENDAFTARAN (proses_daftar.php)
+---------------------------------------------------------------
+
+START ProsesDaftar
+  READ nama, email, kategori, jk, minat
+  SET nama = HURUF_KAPITAL(nama)
+  SET daftar_error = kosong
+
+  IF nama bukan huruf kapital A-Z dan spasi THEN tambah pesan ke daftar_error ENDIF
+  IF format email tidak valid OR email sudah terdaftar THEN tambah pesan ke daftar_error ENDIF
+  IF kategori tidak valid THEN tambah pesan ke daftar_error ENDIF
+  IF jk tidak valid THEN tambah pesan ke daftar_error ENDIF
+
+  IF daftar_error TIDAK kosong THEN
+      DISPLAY semua pesan di halaman PENDAFTARAN
+  ELSE
+      SAVE anggota baru
+      DISPLAY "Pendaftaran berhasil"
+      REDIRECT ke halaman LOGIN
+  ENDIF
+END ProsesDaftar
